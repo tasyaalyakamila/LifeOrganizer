@@ -491,6 +491,10 @@ body {
   width: 125px;
 }
 
+.form-expense input[type="date"] {
+  width: 138px;
+}
+
 /* Budget Bar */
 .budget-pill {
   background: var(--pink-tint);

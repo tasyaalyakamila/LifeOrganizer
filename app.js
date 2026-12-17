@@ -300,6 +300,7 @@ function openMonth(monthKey) {
   document.getElementById('heroBackMonthsBtn').classList.remove('hidden');
 
   setTodayHeader();
+  setDefaultExpenseDate();
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -444,6 +445,30 @@ document.getElementById('clearDoneRundown').addEventListener('click', () => {
 });
 
 /* ---------- PENGELUARAN ---------- */
+function setDefaultExpenseDate() {
+  const input = document.getElementById('expenseDate');
+  if (!input) return;
+  const now = new Date();
+  const currentKey = getCurrentMonthKey();
+  if (activeMonthKey === currentKey) {
+    input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  } else {
+    input.value = `${activeMonthKey}-01`;
+  }
+}
+
+function formatExpenseDate(item) {
+  if (item.isoDate) {
+    const [y, m, d] = item.isoDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(currentLang === 'en' ? 'en-US' : 'id-ID', {
+      day: 'numeric',
+      month: 'short'
+    });
+  }
+  return item.date || '';
+}
+
 function renderExpenses() {
   const list = document.getElementById('expenseList');
   const total = state.expenses.reduce((sum, x) => sum + Number(x.amount || 0), 0);
@@ -469,16 +494,19 @@ function renderExpenses() {
     return;
   }
 
-  list.innerHTML = state.expenses
+  const sorted = state.expenses
     .slice()
     .reverse()
+    .sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
+
+  list.innerHTML = sorted
     .map(
       (item) => `
       <li class="list-item">
         <div class="item-left">
           <div>
             <span class="item-text">${escapeHtml(item.title)}</span>
-            <span class="item-meta">${escapeHtml(item.category)} · ${escapeHtml(item.date)}</span>
+            <span class="item-meta">${escapeHtml(item.category)} · ${escapeHtml(formatExpenseDate(item))}</span>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -500,10 +528,11 @@ document.getElementById('expenseForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const title = document.getElementById('expenseTitle').value.trim();
   const amount = Number(document.getElementById('expenseAmount').value);
+  const isoDate = document.getElementById('expenseDate').value;
   const category = document.getElementById('expenseCategory').value;
   if (!title || amount <= 0) return;
-  const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-  state.expenses.push({ id: uid(), title, amount, category, date: today });
+  const fallbackDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  state.expenses.push({ id: uid(), title, amount, category, isoDate, date: fallbackDate });
   document.getElementById('expenseTitle').value = '';
   document.getElementById('expenseAmount').value = '';
   saveState();

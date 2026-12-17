@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Top Pill Navbar -->
@@ -165,6 +165,15 @@
             </div>
             <div class="progress-track">
               <div class="progress-fill" id="budgetProgressBar" style="width: 0%;"></div>
+            </div>
+
+            <div class="expense-chart-box" id="expenseChartBox">
+              <div class="donut-ring" id="expenseDonut">
+                <div class="donut-hole">
+                  <span data-i18n="chart_center">Kategori</span>
+                </div>
+              </div>
+              <ul class="chart-legend" id="expenseChartLegend"></ul>
             </div>
 
             <ul id="expenseList" class="item-list compact-list"></ul>
@@ -325,6 +334,6 @@
     <p><span data-i18n="footer_saved">Data tersimpan otomatis di browser kamu (LocalStorage)</span> · <button id="resetDemoBtn" class="link-btn" data-i18n="btn_reset">Reset ke Template Awal</button></p>
   </footer>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

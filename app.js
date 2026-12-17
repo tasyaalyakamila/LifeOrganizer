@@ -67,6 +67,8 @@ const I18N = {
     rem_prefix: 'Sisa:',
     over_prefix: 'Over:',
     set_budget: 'Set target budget dulu',
+    chart_center: 'Kategori',
+    chart_empty: 'Belum ada data grafik',
     confirm_reset: 'Reset semua data ke template awal?',
     invalid_json: 'File JSON tidak valid.'
   },
@@ -129,6 +131,8 @@ const I18N = {
     rem_prefix: 'Left:',
     over_prefix: 'Over:',
     set_budget: 'Set a budget target first',
+    chart_center: 'Category',
+    chart_empty: 'No chart data yet',
     confirm_reset: 'Reset all data to the default template?',
     invalid_json: 'Invalid JSON file.'
   }
@@ -469,10 +473,72 @@ function formatExpenseDate(item) {
   return item.date || '';
 }
 
+const EXPENSE_CATEGORY_COLORS = {
+  'Makan & Minum': '#6E9A27',
+  Transport: '#F79AC2',
+  College: '#A3C959',
+  'Skincare & Self-care': '#EA6DA4',
+  Belanja: '#E9B949',
+  Lainnya: '#8E847B'
+};
+
+const EXPENSE_CATEGORY_EN = {
+  'Makan & Minum': 'Food & Drinks',
+  Belanja: 'Shopping',
+  Lainnya: 'Others'
+};
+
+function renderExpenseChart(total) {
+  const donut = document.getElementById('expenseDonut');
+  const legend = document.getElementById('expenseChartLegend');
+  if (!donut || !legend) return;
+
+  if (!state.expenses.length || total <= 0) {
+    donut.style.background = 'var(--border)';
+    legend.innerHTML = `<li class="empty-state" style="padding:6px 0;text-align:left;">${t('chart_empty')}</li>`;
+    return;
+  }
+
+  const byCat = {};
+  state.expenses.forEach((item) => {
+    const cat = item.category || 'Lainnya';
+    byCat[cat] = (byCat[cat] || 0) + Number(item.amount || 0);
+  });
+
+  const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  let acc = 0;
+  const stops = entries.map(([cat, amt]) => {
+    const pct = (amt / total) * 100;
+    const start = acc;
+    acc += pct;
+    const color = EXPENSE_CATEGORY_COLORS[cat] || '#8E847B';
+    return `${color} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
+  });
+
+  donut.style.background = `conic-gradient(${stops.join(', ')})`;
+
+  legend.innerHTML = entries
+    .map(([cat, amt]) => {
+      const color = EXPENSE_CATEGORY_COLORS[cat] || '#8E847B';
+      const pct = Math.round((amt / total) * 100);
+      const label = currentLang === 'en' ? (EXPENSE_CATEGORY_EN[cat] || cat) : cat;
+      return `
+      <li class="legend-item">
+        <div class="legend-left">
+          <span class="legend-dot" style="background:${color};"></span>
+          <span class="legend-name">${escapeHtml(label)}</span>
+        </div>
+        <span class="legend-val">${pct}% · ${formatRupiah(amt)}</span>
+      </li>`;
+    })
+    .join('');
+}
+
 function renderExpenses() {
   const list = document.getElementById('expenseList');
   const total = state.expenses.reduce((sum, x) => sum + Number(x.amount || 0), 0);
   document.getElementById('expenseTotalBadge').textContent = formatRupiah(total);
+  renderExpenseChart(total);
 
   const budgetInput = document.getElementById('monthlyBudget');
   budgetInput.value = state.monthlyBudget || '';

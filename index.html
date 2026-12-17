@@ -14,11 +14,12 @@
   <header class="topbar">
     <nav class="nav-pill" aria-label="Navigasi utama">
       <a href="#rundown" class="nav-link active" data-i18n="nav_all">All</a>
-      <a href="#rundown" class="nav-link" data-i18n="nav_rundown">Rundown</a>
-      <a href="#expenses" class="nav-link" data-i18n="nav_expenses">Pengeluaran</a>
-      <a href="#weekly" class="nav-link" data-i18n="nav_weekly">Mingguan</a>
-      <a href="#tasks" class="nav-link" data-i18n="nav_tasks">Tasking</a>
-      <a href="#lifestyle" class="nav-link" data-i18n="nav_selfcare">Self-Care</a>
+      <button type="button" id="backToMonthsBtn" class="nav-link nav-btn hidden" data-i18n="nav_months">Bulan</button>
+      <a href="#rundown" class="nav-link workspace-nav" data-i18n="nav_rundown">Rundown</a>
+      <a href="#expenses" class="nav-link workspace-nav" data-i18n="nav_expenses">Pengeluaran</a>
+      <a href="#weekly" class="nav-link workspace-nav" data-i18n="nav_weekly">Mingguan</a>
+      <a href="#tasks" class="nav-link workspace-nav" data-i18n="nav_tasks">Tasking</a>
+      <a href="#lifestyle" class="nav-link workspace-nav" data-i18n="nav_selfcare">Self-Care</a>
     </nav>
     <div class="topbar-actions">
       <div class="lang-switch" role="group" aria-label="Language switch">
@@ -44,8 +45,8 @@
           Tempat rapi buat atur rundown harian, catat pengeluaran, kejar target mingguan, dan rawat diri—semua dalam satu halaman.
         </p>
         <div class="hero-cta-row">
-          <a href="#rundown" class="btn-pill btn-green" data-i18n="cta_rundown">+ Tambah Rundown</a>
-          <a href="#tasks" class="btn-pill btn-pink" data-i18n="cta_tasks">Cek Tasking</a>
+          <button type="button" id="heroMonthActionBtn" class="btn-pill btn-green" data-i18n="cta_open_current">Buka Bulan Ini →</button>
+          <button type="button" id="heroBackMonthsBtn" class="btn-pill btn-pink hidden" data-i18n="cta_all_months">← Pilih Bulan Lain</button>
         </div>
       </div>
     </div>
@@ -71,6 +72,26 @@
     </div>
   </section>
 
+  <!-- Monthly Hub (Initial View) -->
+  <section id="monthlyHub" class="monthly-hub">
+    <div class="container">
+      <div class="section-header-green">
+        <div>
+          <h2 data-i18n="hub_title">Pilih Bulan</h2>
+          <p class="section-sub" data-i18n="hub_sub">Setiap bulan punya catatan rundown, pengeluaran, tasking, dan self-care sendiri biar nggak numpuk.</p>
+        </div>
+        <div class="year-switcher">
+          <button type="button" id="prevYearBtn" class="btn-pill btn-cream">←</button>
+          <strong id="hubYearLabel" class="year-label">2026</strong>
+          <button type="button" id="nextYearBtn" class="btn-pill btn-cream">→</button>
+        </div>
+      </div>
+      <div id="monthsGrid" class="months-grid"></div>
+    </div>
+  </section>
+
+  <!-- Month Workspace (Main Menus) -->
+  <div id="monthWorkspace" class="hidden">
   <!-- Wavy Pink Transition -->
   <div class="wave-divider wave-to-pink" aria-hidden="true">
     <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
@@ -297,6 +318,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <footer class="footer">
     <p><span data-i18n="footer_saved">Data tersimpan otomatis di browser kamu (LocalStorage)</span> · <button id="resetDemoBtn" class="link-btn" data-i18n="btn_reset">Reset ke Template Awal</button></p>

@@ -1,17 +1,29 @@
 const STORAGE_KEY = 'tasya_life_organizer_v1';
+const MONTHS_STORAGE_KEY = 'tasya_life_organizer_months_v1';
 const LANG_KEY = 'tasya_life_organizer_lang';
+
+const MONTH_NAMES = {
+  id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+};
 
 const I18N = {
   id: {
     nav_all: 'Semua',
+    nav_months: '← Bulan',
     nav_rundown: 'Rundown',
     nav_expenses: 'Pengeluaran',
     nav_weekly: 'Mingguan',
     nav_tasks: 'Tasking',
     nav_selfcare: 'Self-Care',
     hero_desc: 'Tempat rapi buat atur rundown harian, catat pengeluaran, kejar target mingguan, dan rawat diri—semua dalam satu halaman.',
-    cta_rundown: '+ Tambah Rundown',
-    cta_tasks: 'Cek Tasking',
+    cta_open_current: 'Buka Bulan Ini →',
+    cta_all_months: '← Pilih Bulan Lain',
+    hub_title: 'Pilih Bulan',
+    hub_sub: 'Setiap bulan punya catatan rundown, pengeluaran, tasking, dan self-care sendiri biar nggak numpuk.',
+    month_badge_now: 'Bulan Ini',
+    month_open: 'Buka →',
+    month_empty: 'Belum ada isi',
     stat_rundown: 'Rundown Hari Ini',
     stat_expense: 'Pengeluaran Bulan Ini',
     stat_tasks: 'Task Aktif',
@@ -60,14 +72,20 @@ const I18N = {
   },
   en: {
     nav_all: 'All',
+    nav_months: '← Months',
     nav_rundown: 'Rundown',
     nav_expenses: 'Expenses',
     nav_weekly: 'Weekly',
     nav_tasks: 'Tasks',
     nav_selfcare: 'Self-Care',
     hero_desc: 'A cozy space to plan your daily rundown, track expenses, hit weekly goals, and care for yourself—all on one page.',
-    cta_rundown: '+ Add Rundown',
-    cta_tasks: 'View Tasks',
+    cta_open_current: 'Open This Month →',
+    cta_all_months: '← Choose Another Month',
+    hub_title: 'Choose a Month',
+    hub_sub: 'Each month has its own rundown, expenses, tasks, and self-care tracker so nothing gets cluttered.',
+    month_badge_now: 'Current',
+    month_open: 'Open →',
+    month_empty: 'Empty',
     stat_rundown: "Today's Rundown",
     stat_expense: 'Monthly Spending',
     stat_tasks: 'Active Tasks',
@@ -181,13 +199,60 @@ const DEFAULT_STATE = {
   }
 };
 
-let state = loadState();
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function createBlankMonthState() {
+  return {
+    rundown: [],
+    monthlyBudget: 1500000,
+    expenses: [],
+    weeklyTodos: [],
+    tasks: [],
+    workout: [],
+    cleaning: [],
+    skincare: structuredClone(DEFAULT_STATE.skincare)
+  };
+}
+
+function loadMonthsStore() {
+  try {
+    const rawMonths = localStorage.getItem(MONTHS_STORAGE_KEY);
+    if (rawMonths) {
+      const parsed = JSON.parse(rawMonths);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+    const legacyRaw = localStorage.getItem(STORAGE_KEY);
+    const currentKey = getCurrentMonthKey();
+    if (legacyRaw) {
+      const legacyParsed = JSON.parse(legacyRaw);
+      return { [currentKey]: { ...structuredClone(DEFAULT_STATE), ...legacyParsed } };
+    }
+    return { [currentKey]: structuredClone(DEFAULT_STATE) };
+  } catch {
+    return { [getCurrentMonthKey()]: structuredClone(DEFAULT_STATE) };
+  }
+}
+
+let monthsStore = loadMonthsStore();
+let activeMonthKey = getCurrentMonthKey();
+let hubYear = Number(activeMonthKey.split('-')[0]);
+let isHubView = true;
+let state = monthsStore[activeMonthKey] || structuredClone(DEFAULT_STATE);
 let currentLang = localStorage.getItem(LANG_KEY) || 'id';
 let activeWeeklyFilter = 'All';
 let activeSkincareTab = 'AM';
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
+}
+
+function formatMonthTitle(monthKey) {
+  const [y, m] = monthKey.split('-').map(Number);
+  const name = MONTH_NAMES[currentLang][m - 1] || '';
+  return `${name} ${y}`;
 }
 
 function applyLanguage(lang) {
@@ -208,24 +273,91 @@ function applyLanguage(lang) {
   });
 
   setTodayHeader();
+  renderMonthlyHub();
   renderAll();
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    return { ...structuredClone(DEFAULT_STATE), ...parsed };
-  } catch {
-    return structuredClone(DEFAULT_STATE);
-  }
+function saveState() {
+  monthsStore[activeMonthKey] = state;
+  localStorage.setItem(MONTHS_STORAGE_KEY, JSON.stringify(monthsStore));
+  renderStats();
+  if (isHubView) renderMonthlyHub();
 }
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function openMonth(monthKey) {
+  activeMonthKey = monthKey;
+  if (!monthsStore[monthKey]) {
+    monthsStore[monthKey] = monthKey === getCurrentMonthKey() ? structuredClone(DEFAULT_STATE) : createBlankMonthState();
+    localStorage.setItem(MONTHS_STORAGE_KEY, JSON.stringify(monthsStore));
+  }
+  state = monthsStore[monthKey];
+  isHubView = false;
+
+  document.getElementById('monthlyHub').classList.add('hidden');
+  document.getElementById('monthWorkspace').classList.remove('hidden');
+  document.getElementById('backToMonthsBtn').classList.remove('hidden');
+  document.getElementById('heroMonthActionBtn').classList.add('hidden');
+  document.getElementById('heroBackMonthsBtn').classList.remove('hidden');
+
+  setTodayHeader();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showMonthlyHub() {
+  isHubView = true;
+  document.getElementById('monthlyHub').classList.remove('hidden');
+  document.getElementById('monthWorkspace').classList.add('hidden');
+  document.getElementById('backToMonthsBtn').classList.add('hidden');
+  document.getElementById('heroMonthActionBtn').classList.remove('hidden');
+  document.getElementById('heroBackMonthsBtn').classList.add('hidden');
+
+  setTodayHeader();
+  renderMonthlyHub();
   renderStats();
 }
+
+function renderMonthlyHub() {
+  const grid = document.getElementById('monthsGrid');
+  const yearLabel = document.getElementById('hubYearLabel');
+  if (!grid || !yearLabel) return;
+  yearLabel.textContent = String(hubYear);
+
+  const currentKey = getCurrentMonthKey();
+  const names = MONTH_NAMES[currentLang];
+
+  grid.innerHTML = names
+    .map((name, idx) => {
+      const mKey = `${hubYear}-${String(idx + 1).padStart(2, '0')}`;
+      const data = monthsStore[mKey];
+      const isCurrent = mKey === currentKey;
+      const exp = data ? data.expenses.reduce((s, x) => s + Number(x.amount || 0), 0) : 0;
+      const activeTasks = data ? data.tasks.filter((x) => !x.done).length : 0;
+      const rundownCount = data ? data.rundown.length : 0;
+      const hasData = Boolean(data && (data.rundown.length || data.expenses.length || data.tasks.length || data.weeklyTodos.length));
+
+      return `
+      <button type="button" class="month-card ${isCurrent ? 'is-current' : ''}" onclick="openMonth('${mKey}')">
+        <div class="month-card-top">
+          <span class="month-name">${name}</span>
+          ${isCurrent ? `<span class="badge badge-green">${t('month_badge_now')}</span>` : ''}
+        </div>
+        <div class="month-stats">
+          ${
+            hasData
+              ? `<span>${t('nav_rundown')}: <strong>${rundownCount}</strong></span>
+                 <span>${t('nav_expenses')}: <strong>${formatRupiah(exp)}</strong></span>
+                 <span>${t('stat_tasks')}: <strong>${activeTasks}</strong></span>`
+              : `<span>${t('month_empty')}</span>`
+          }
+        </div>
+        <span class="month-open-cta">${t('month_open')}</span>
+      </button>`;
+    })
+    .join('');
+}
+
+window.openMonth = openMonth;
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -245,6 +377,10 @@ function escapeHtml(str) {
 
 function setTodayHeader() {
   const el = document.getElementById('todayDateLabel');
+  if (!isHubView) {
+    el.textContent = formatMonthTitle(activeMonthKey);
+    return;
+  }
   const now = new Date();
   el.textContent = now.toLocaleDateString(currentLang === 'en' ? 'en-US' : 'id-ID', {
     weekday: 'long',
@@ -626,7 +762,7 @@ function renderStats() {
 
 /* ---------- EXPORT / IMPORT / RESET ---------- */
 document.getElementById('exportBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(monthsStore, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -642,8 +778,14 @@ document.getElementById('importInput').addEventListener('change', (e) => {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      if (parsed && parsed.rundown) {
+        monthsStore[activeMonthKey] = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } else if (parsed && typeof parsed === 'object') {
+        monthsStore = parsed;
+      }
+      state = monthsStore[activeMonthKey] || createBlankMonthState();
       saveState();
+      renderMonthlyHub();
       renderAll();
     } catch {
       alert(t('invalid_json'));
@@ -654,10 +796,28 @@ document.getElementById('importInput').addEventListener('change', (e) => {
 
 document.getElementById('resetDemoBtn').addEventListener('click', () => {
   if (confirm(t('confirm_reset'))) {
-    state = structuredClone(DEFAULT_STATE);
+    state = activeMonthKey === getCurrentMonthKey() ? structuredClone(DEFAULT_STATE) : createBlankMonthState();
     saveState();
     renderAll();
   }
+});
+
+document.getElementById('heroMonthActionBtn').addEventListener('click', () => openMonth(getCurrentMonthKey()));
+document.getElementById('heroBackMonthsBtn').addEventListener('click', showMonthlyHub);
+document.getElementById('backToMonthsBtn').addEventListener('click', showMonthlyHub);
+document.getElementById('prevYearBtn').addEventListener('click', () => {
+  hubYear -= 1;
+  renderMonthlyHub();
+});
+document.getElementById('nextYearBtn').addEventListener('click', () => {
+  hubYear += 1;
+  renderMonthlyHub();
+});
+
+document.querySelectorAll('.workspace-nav').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (isHubView) openMonth(activeMonthKey);
+  });
 });
 
 document.querySelectorAll('.lang-btn').forEach((btn) => {
@@ -674,3 +834,4 @@ function renderAll() {
 }
 
 applyLanguage(currentLang);
+showMonthlyHub();

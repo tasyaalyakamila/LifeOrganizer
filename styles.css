@@ -727,12 +727,105 @@ body {
   font-family: inherit;
 }
 
+.hidden {
+  display: none !important;
+}
+
+.nav-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Monthly Hub */
+.monthly-hub {
+  padding: 16px 24px 56px;
+}
+
+.year-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.year-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--green);
+  min-width: 64px;
+  text-align: center;
+}
+
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.month-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(44, 40, 37, 0.04);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+}
+
+.month-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pink);
+  box-shadow: 0 12px 28px rgba(247, 154, 194, 0.22);
+}
+
+.month-card.is-current {
+  border-color: var(--green);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FBF0 100%);
+}
+
+.month-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.month-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.month-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.month-open-cta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .hero-inner,
   .grid-2-col,
   .grid-3-col,
-  .tasks-grid {
+  .tasks-grid,
+  .months-grid {
     grid-template-columns: 1fr;
   }
 

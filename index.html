@@ -3,337 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tasya's Life Organizer</title>
+  <title>life.os — Organizing System</title>
+  <meta name="description" content="Organizing system sederhana &amp; privat untuk to-do list harian &amp; mingguan, laporan keuangan, dan jurnal harian. Data tersimpan lokal di browser kamu." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
-  <!-- Top Pill Navbar -->
+  <!-- Compact Topbar -->
   <header class="topbar">
-    <nav class="nav-pill" aria-label="Navigasi utama">
-      <a href="#rundown" class="nav-link active" data-i18n="nav_all">All</a>
-      <button type="button" id="backToMonthsBtn" class="nav-link nav-btn hidden" data-i18n="nav_months">Bulan</button>
-      <a href="#rundown" class="nav-link workspace-nav" data-i18n="nav_rundown">Rundown</a>
-      <a href="#expenses" class="nav-link workspace-nav" data-i18n="nav_expenses">Pengeluaran</a>
-      <a href="#weekly" class="nav-link workspace-nav" data-i18n="nav_weekly">Mingguan</a>
-      <a href="#tasks" class="nav-link workspace-nav" data-i18n="nav_tasks">Tasking</a>
-      <a href="#lifestyle" class="nav-link workspace-nav" data-i18n="nav_selfcare">Self-Care</a>
-    </nav>
+    <button type="button" id="brandHomeBtn" class="brand-mini" aria-label="Kembali ke beranda">
+      <span class="brand-mini-text">life<span class="dot">.</span>os</span>
+      <span class="brand-mini-sub" data-i18n="brand_sub">Organizing System</span>
+    </button>
+
     <div class="topbar-actions">
       <div class="lang-switch" role="group" aria-label="Language switch">
         <button type="button" class="lang-btn active" data-lang="id">ID</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <button id="exportBtn" class="btn-pill btn-cream" title="Download backup JSON">Export</button>
-      <label for="importInput" class="btn-pill btn-pink" title="Restore dari JSON" style="cursor:pointer;">Import</label>
+      <button type="button" id="exportBtn" class="btn-pill btn-cream" data-i18n-title="export_title" title="Download backup JSON">Export</button>
+      <label for="importInput" class="btn-pill btn-pink" data-i18n-title="import_title" title="Restore dari JSON" style="cursor:pointer;">Import</label>
       <input id="importInput" type="file" accept="application/json" hidden />
     </div>
   </header>
 
-  <!-- Hero Section (Cream Base + Kale Green Brand + Handwritten Notes) -->
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-brand-col">
-        <span class="handwritten-tag">daily life &amp; balance ✿</span>
-        <h1 class="brand-title">tasya<span class="dot">.</span>os</h1>
-      </div>
-      <div class="hero-meta-col">
-        <p class="hero-subtitle" id="todayDateLabel">Kamis, 17 Des 2026</p>
-        <p class="hero-desc" data-i18n="hero_desc">
-          Tempat rapi buat atur rundown harian, catat pengeluaran, kejar target mingguan, dan rawat diri—semua dalam satu halaman.
-        </p>
-        <div class="hero-cta-row">
-          <button type="button" id="heroMonthActionBtn" class="btn-pill btn-green" data-i18n="cta_open_current">Buka Bulan Ini →</button>
-          <button type="button" id="heroBackMonthsBtn" class="btn-pill btn-pink hidden" data-i18n="cta_all_months">← Pilih Bulan Lain</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quick Summary Stickers -->
-    <div class="hero-stickers">
-      <div class="sticker-card">
-        <span class="sticker-label" data-i18n="stat_rundown">Rundown Hari Ini</span>
-        <strong class="sticker-val" id="statRundown">0 / 0</strong>
-      </div>
-      <div class="sticker-card">
-        <span class="sticker-label" data-i18n="stat_expense">Pengeluaran Bulan Ini</span>
-        <strong class="sticker-val" id="statExpense">Rp 0</strong>
-      </div>
-      <div class="sticker-card">
-        <span class="sticker-label" data-i18n="stat_tasks">Task Aktif</span>
-        <strong class="sticker-val" id="statTasks">0</strong>
-      </div>
-      <div class="sticker-card">
-        <span class="sticker-label" data-i18n="stat_selfcare">Self-Care Progress</span>
-        <strong class="sticker-val" id="statSelfCare">0%</strong>
-      </div>
-    </div>
-  </section>
-
-  <!-- Monthly Hub (Initial View) -->
+  <!-- MONTH HUB (Landing View) -->
   <section id="monthlyHub" class="monthly-hub">
     <div class="container">
-      <div class="section-header-green">
-        <div>
-          <h2 data-i18n="hub_title">Pilih Bulan</h2>
-          <p class="section-sub" data-i18n="hub_sub">Setiap bulan punya catatan rundown, pengeluaran, tasking, dan self-care sendiri biar nggak numpuk.</p>
-        </div>
-        <div class="year-switcher">
-          <button type="button" id="prevYearBtn" class="btn-pill btn-cream">←</button>
-          <strong id="hubYearLabel" class="year-label">2026</strong>
-          <button type="button" id="nextYearBtn" class="btn-pill btn-cream">→</button>
+      <div class="hero-compact">
+        <div class="hero-copy">
+          <span class="handwritten-tag" data-i18n="hero_tag">simple &amp; private ✿</span>
+          <h1 class="brand-title">life<span class="dot">.</span>os</h1>
+          <p class="hero-subtitle" id="todayDateLabel"></p>
+          <p class="hero-desc" data-i18n="hero_desc">
+            Ruang tenang buat atur to-do harian &amp; mingguan, laporan keuangan, dan jurnal refleksi. Semua data tersimpan lokal di browser kamu sendiri.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" id="openCurrentMonthBtn" class="btn-pill btn-green" data-i18n="cta_open_current">Buka Bulan Ini →</button>
+            <span class="privacy-pill">
+              <span class="privacy-dot" aria-hidden="true"></span>
+              <span data-i18n="privacy_badge">Privat · LocalStorage</span>
+            </span>
+          </div>
         </div>
       </div>
+
+      <div class="section-header-green mt-28">
+        <div>
+          <h2 data-i18n="hub_title">Pilih Bulan</h2>
+          <p class="section-sub" data-i18n="hub_sub">Masuk ke salah satu bulan untuk memilih tanggal, melihat pengeluaran, dan menulis jurnal.</p>
+        </div>
+        <div class="year-switcher">
+          <button type="button" id="prevYearBtn" class="btn-pill btn-cream" aria-label="Tahun sebelumnya">←</button>
+          <strong id="hubYearLabel" class="year-label">2026</strong>
+          <button type="button" id="nextYearBtn" class="btn-pill btn-cream" aria-label="Tahun berikutnya">→</button>
+        </div>
+      </div>
+
       <div id="monthsGrid" class="months-grid"></div>
     </div>
   </section>
 
-  <!-- Month Workspace (Main Menus) -->
-  <div id="monthWorkspace" class="hidden">
-  <!-- Wavy Pink Transition -->
-  <div class="wave-divider wave-to-pink" aria-hidden="true">
-    <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-      <path d="M0,48 C180,95 360,0 540,48 C720,95 900,5 1080,48 C1260,90 1350,25 1440,48 L1440,90 L0,90 Z"></path>
-    </svg>
-  </div>
-
-  <!-- Pink Blossom Band: Rundown Harian + Pengeluaran + Weekly To-Do -->
-  <main>
-    <section class="pink-band" id="rundown">
-      <div class="container">
-        <div class="section-header-white">
-          <span class="handwritten-note-white">stay on track ✎</span>
-          <h2 data-i18n="sec_today_weekly">hari ini &amp; mingguan</h2>
+  <!-- MONTH WORKSPACE -->
+  <main id="monthWorkspace" class="workspace hidden">
+    <div class="container">
+      <!-- Workspace Header -->
+      <div class="workspace-header">
+        <div class="ws-title-group">
+          <button type="button" id="backToMonthsBtn" class="btn-pill btn-cream btn-sm" data-i18n="btn_back_months">← Bulan</button>
+          <div>
+            <h1 id="activeMonthHeading" class="ws-month-title">Desember 2026</h1>
+            <p class="ws-month-sub" id="monthQuickSummary"></p>
+          </div>
         </div>
 
-        <div class="grid-2-col">
-          <!-- Card 1: Rundown Harian -->
-          <article class="paper-card note-clip">
-            <div class="card-head">
-              <div>
-                <span class="badge badge-green">Daily Schedule</span>
-                <h3 data-i18n="card_rundown">Rundown Harian</h3>
-              </div>
-              <button class="btn-mini btn-outline" id="clearDoneRundown" data-i18n="btn_clear_done">Hapus Selesai</button>
-            </div>
+        <nav class="tab-switcher" role="tablist" aria-label="Tampilan bulan">
+          <button type="button" class="tab-btn active" role="tab" data-tab="daily" aria-selected="true" data-i18n="tab_daily">Harian</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="weekly" aria-selected="false" data-i18n="tab_weekly">Mingguan</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="finance" aria-selected="false" data-i18n="tab_finance">Keuangan</button>
+        </nav>
+      </div>
 
-            <form id="rundownForm" class="inline-form form-rundown">
-              <input type="time" id="rundownTime" required />
-              <input type="text" id="rundownActivity" data-i18n-placeholder="ph_rundown" placeholder="Aktivitas (misal: Syuting Reels, Kuliah...)" required />
-              <button type="submit" class="btn-pill btn-green" data-i18n="btn_add">Tambah</button>
-            </form>
-
-            <ul id="rundownList" class="item-list"></ul>
-          </article>
-
-          <!-- Card 2: Section Pengeluaran -->
-          <article class="paper-card" id="expenses">
-            <div class="card-head">
-              <div>
-                <span class="badge badge-pink">Finance</span>
-                <h3 data-i18n="card_expenses">Pengeluaran</h3>
-              </div>
-              <div class="budget-pill">
-                <span data-i18n="lbl_total">Total:</span>
-                <strong id="expenseTotalBadge">Rp 0</strong>
-              </div>
-            </div>
-
-            <form id="expenseForm" class="inline-form form-expense">
-              <input type="text" id="expenseTitle" data-i18n-placeholder="ph_expense_title" placeholder="Buat apa? (misal: Kopi, Skincare)" required />
-              <input type="number" id="expenseAmount" data-i18n-placeholder="ph_expense_amt" placeholder="Nominal (Rp)" min="0" step="500" required />
-              <input type="date" id="expenseDate" required />
-              <select id="expenseCategory">
-                <option value="Makan & Minum" data-i18n="cat_food">Makan &amp; Minum</option>
-                <option value="Transport">Transport</option>
-                <option value="College">College</option>
-                <option value="Skincare & Self-care">Skincare &amp; Self-care</option>
-                <option value="Belanja" data-i18n="cat_shopping">Belanja</option>
-                <option value="Lainnya" data-i18n="cat_other">Lainnya</option>
-              </select>
-              <button type="submit" class="btn-pill btn-pink" data-i18n="btn_record">Catat</button>
-            </form>
-
-            <div class="expense-summary-bar">
-              <div class="budget-input-wrap">
-                <label for="monthlyBudget" data-i18n="lbl_budget">Target Budget:</label>
-                <input type="number" id="monthlyBudget" placeholder="1500000" min="0" step="50000" />
-              </div>
-              <span id="budgetRemainingText" class="budget-rem">Sisa: -</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="budgetProgressBar" style="width: 0%;"></div>
-            </div>
-
-            <div class="expense-chart-box" id="expenseChartBox">
-              <div class="donut-ring" id="expenseDonut">
-                <div class="donut-hole">
-                  <span data-i18n="chart_center">Kategori</span>
-                </div>
-              </div>
-              <ul class="chart-legend" id="expenseChartLegend"></ul>
-            </div>
-
-            <ul id="expenseList" class="item-list compact-list"></ul>
-          </article>
-        </div>
-
-        <!-- Weekly To-Do List -->
-        <article class="paper-card mt-24" id="weekly">
-          <div class="card-head">
+      <!-- TAB 1: HARIAN (Calendar Boxes + Day Dropdown/Slider + Day Detail) -->
+      <section id="tabDaily" class="tab-panel">
+        <!-- Calendar Grid Card -->
+        <article class="paper-card calendar-card">
+          <div class="calendar-head">
             <div>
-              <span class="badge badge-green">Weekly Focus</span>
-              <h3 data-i18n="card_weekly">To-Do List Mingguan</h3>
+              <h2 class="card-title" data-i18n="cal_title">Pilih Tanggal</h2>
+              <p class="section-sub" data-i18n="cal_sub">Klik kotak tanggal atau gunakan dropdown di bawah untuk melihat aktivitas per hari.</p>
             </div>
-            <div class="weekly-filter" id="weeklyDayFilter">
-              <button class="chip active" data-day="All" data-i18n="day_all">Semua</button>
-              <button class="chip" data-day="Senin" data-i18n="day_mon_short">Sen</button>
-              <button class="chip" data-day="Selasa" data-i18n="day_tue_short">Sel</button>
-              <button class="chip" data-day="Rabu" data-i18n="day_wed_short">Rab</button>
-              <button class="chip" data-day="Kamis" data-i18n="day_thu_short">Kam</button>
-              <button class="chip" data-day="Jumat" data-i18n="day_fri_short">Jum</button>
-              <button class="chip" data-day="Sabtu" data-i18n="day_sat_short">Sab</button>
-              <button class="chip" data-day="Minggu" data-i18n="day_sun_short">Min</button>
+            <div class="cal-legend">
+              <span class="cal-legend-item"><i class="dot-ind dot-todo"></i><span data-i18n="legend_todo">To-Do</span></span>
+              <span class="cal-legend-item"><i class="dot-ind dot-expense"></i><span data-i18n="legend_expense">Keuangan</span></span>
+              <span class="cal-legend-item"><i class="dot-ind dot-journal"></i><span data-i18n="legend_journal">Jurnal</span></span>
             </div>
           </div>
 
+          <div class="cal-weekdays" id="calWeekdays"></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </article>
+
+        <!-- Day Switcher Bar (Slide + Dropdown) -->
+        <div class="day-nav-bar">
+          <button type="button" id="prevDayBtn" class="day-arrow-btn" aria-label="Hari sebelumnya">‹</button>
+          <div class="day-select-wrap">
+            <label for="dayDropdown" class="sr-only" data-i18n="sr_pick_day">Pilih tanggal</label>
+            <select id="dayDropdown" class="day-dropdown"></select>
+          </div>
+          <button type="button" id="nextDayBtn" class="day-arrow-btn" aria-label="Hari berikutnya">›</button>
+          <button type="button" id="jumpTodayBtn" class="btn-pill btn-cream btn-sm hidden" data-i18n="btn_today">Hari Ini</button>
+        </div>
+
+        <!-- Focused Single-Day View -->
+        <div class="day-detail-wrap" id="dayDetailWrap">
+          <div class="day-detail-header">
+            <div>
+              <span class="badge badge-green" id="selectedDayBadge">Hari Ini</span>
+              <h2 class="day-detail-title" id="selectedDayHeading">Kamis, 24 Desember 2026</h2>
+            </div>
+            <div class="day-detail-stats" id="selectedDayStats"></div>
+          </div>
+
+          <div class="grid-2-col">
+            <!-- Daily To-Do Card -->
+            <article class="paper-card card-accent-green">
+              <div class="card-head">
+                <div>
+                  <span class="badge badge-green" data-i18n="badge_daily_todo">Daily</span>
+                  <h3 data-i18n="card_daily_todo">To-Do Harian</h3>
+                </div>
+                <button type="button" id="clearDoneDailyBtn" class="btn-mini" data-i18n="btn_clear_done">Hapus Selesai</button>
+              </div>
+
+              <form id="dailyTodoForm" class="inline-form form-single">
+                <input type="text" id="dailyTodoInput" data-i18n-placeholder="ph_daily_todo" placeholder="Tulis hal yang mau dikerjakan..." required />
+                <button type="submit" class="btn-pill btn-green" data-i18n="btn_add">Tambah</button>
+              </form>
+
+              <ul id="dailyTodoList" class="item-list"></ul>
+            </article>
+
+            <!-- Daily Expenses Card -->
+            <article class="paper-card card-accent-pink">
+              <div class="card-head">
+                <div>
+                  <span class="badge badge-pink" data-i18n="badge_daily_exp">Keuangan</span>
+                  <h3 data-i18n="card_daily_exp">Pengeluaran Hari Ini</h3>
+                </div>
+                <div class="budget-pill">
+                  <strong id="dailyExpenseTotal">Rp 0</strong>
+                </div>
+              </div>
+
+              <form id="dailyExpenseForm" class="inline-form form-daily-expense">
+                <input type="text" id="dailyExpenseTitle" data-i18n-placeholder="ph_expense_title" placeholder="Buat apa? (misal: Makan siang, Kopi)" required />
+                <input type="number" id="dailyExpenseAmount" data-i18n-placeholder="ph_expense_amt" placeholder="Nominal (Rp)" min="1" step="100" required />
+                <select id="dailyExpenseCategory"></select>
+                <button type="submit" class="btn-pill btn-pink" data-i18n="btn_record">Catat</button>
+              </form>
+
+              <ul id="dailyExpenseList" class="item-list compact-list"></ul>
+
+              <div class="card-foot-link">
+                <button type="button" id="goFinanceTabBtn" class="link-btn" data-i18n="link_monthly_recap">Lihat rekap keuangan bulanan →</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Daily Journal Card -->
+          <article class="paper-card card-accent-gold mt-20">
+            <div class="card-head journal-head">
+              <div>
+                <span class="badge badge-gold" data-i18n="badge_journal">Refleksi</span>
+                <h3 data-i18n="card_journal">Jurnal Hari Ini</h3>
+              </div>
+              <span id="journalSaveStatus" class="save-status"></span>
+            </div>
+
+            <div class="mood-row" id="moodRow" role="group" aria-label="Mood hari ini"></div>
+
+            <textarea
+              id="journalTextarea"
+              class="journal-textarea"
+              rows="5"
+              data-i18n-placeholder="ph_journal"
+              placeholder="Ceritain apa yang terjadi hari ini, hal kecil yang kamu syukuri, atau apa pun yang ada di pikiranmu..."
+            ></textarea>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: MINGGUAN (Weekly To-Do) -->
+      <section id="tabWeekly" class="tab-panel hidden">
+        <article class="paper-card card-accent-green">
+          <div class="card-head wrap-head">
+            <div>
+              <span class="badge badge-green" data-i18n="badge_weekly">Weekly Focus</span>
+              <h2 class="card-title" data-i18n="card_weekly">To-Do List Mingguan</h2>
+              <p class="section-sub" data-i18n="weekly_sub">Pilih minggu untuk merencanakan fokus dan target mingguanmu.</p>
+            </div>
+            <span class="count-pill" id="weeklyProgressPill">0 / 0</span>
+          </div>
+
+          <!-- Week Selector Pills -->
+          <div class="week-selector" id="weekSelector"></div>
+
+          <div class="progress-track mb-16">
+            <div class="progress-fill" id="weeklyProgressBar" style="width: 0%;"></div>
+          </div>
+
+          <!-- Add Weekly To-Do -->
           <form id="weeklyForm" class="inline-form form-weekly">
-            <select id="weeklyDay">
-              <option value="Senin" data-i18n="day_mon">Senin</option>
-              <option value="Selasa" data-i18n="day_tue">Selasa</option>
-              <option value="Rabu" data-i18n="day_wed">Rabu</option>
-              <option value="Kamis" data-i18n="day_thu">Kamis</option>
-              <option value="Jumat" data-i18n="day_fri">Jumat</option>
-              <option value="Sabtu" data-i18n="day_sat">Sabtu</option>
-              <option value="Minggu" data-i18n="day_sun">Minggu</option>
-            </select>
+            <select id="weeklyDay"></select>
             <input type="text" id="weeklyTitle" data-i18n-placeholder="ph_weekly" placeholder="Target minggu ini..." required />
             <button type="submit" class="btn-pill btn-green" data-i18n="btn_add_plus">+ Tambah</button>
           </form>
 
+          <!-- Day Filter -->
+          <div class="weekly-filter mb-16" id="weeklyDayFilter"></div>
+
           <ul id="weeklyList" class="item-list weekly-grid"></ul>
         </article>
-      </div>
-    </section>
+      </section>
 
-    <!-- Wavy Cream Transition -->
-    <div class="wave-divider wave-to-cream" aria-hidden="true">
-      <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-        <path d="M0,48 C180,95 360,0 540,48 C720,95 900,5 1080,48 C1260,90 1350,25 1440,48 L1440,90 L0,90 Z"></path>
-      </svg>
-    </div>
-
-    <!-- Cream Band: Tasking by 6 Sections -->
-    <section class="cream-band" id="tasks">
-      <div class="container">
-        <div class="section-header-green">
-          <div>
-            <h2 data-i18n="sec_tasks">Tasking</h2>
-            <p class="section-sub" data-i18n="sec_tasks_sub">Kelompokkan semua kerjaan biar nggak numpuk di kepala.</p>
+      <!-- TAB 3: KEUANGAN (Full Monthly Report — All Existing Features Preserved) -->
+      <section id="tabFinance" class="tab-panel hidden">
+        <article class="paper-card card-accent-pink">
+          <div class="card-head wrap-head">
+            <div>
+              <span class="badge badge-pink" data-i18n="badge_finance_month">Laporan Bulanan</span>
+              <h2 class="card-title" data-i18n="card_finance_month">Laporan Keuangan</h2>
+              <p class="section-sub" data-i18n="finance_sub">Rekap lengkap pengeluaran, target budget, dan komposisi kategori dalam satu bulan.</p>
+            </div>
+            <div class="budget-pill">
+              <span data-i18n="lbl_total">Total:</span>
+              <strong id="expenseTotalBadge">Rp 0</strong>
+            </div>
           </div>
-          <span class="handwritten-green">organize everything ↗</span>
-        </div>
 
-        <!-- Add Task Bar -->
-        <article class="paper-card mb-24">
-          <form id="taskForm" class="inline-form form-task">
-            <select id="taskCategory">
-              <option value="College">College</option>
-              <option value="Work">Work</option>
-              <option value="Content">Content</option>
-              <option value="Organization">Organization</option>
-              <option value="Competition">Competition</option>
-              <option value="Others">Others</option>
-            </select>
-            <input type="text" id="taskTitle" data-i18n-placeholder="ph_task" placeholder="Tulis task baru..." required />
-            <input type="date" id="taskDeadline" title="Deadline (opsional)" />
-            <select id="taskPriority">
-              <option value="Normal">Normal</option>
-              <option value="High" data-i18n="prio_high">Prioritas</option>
-            </select>
-            <button type="submit" class="btn-pill btn-green" data-i18n="btn_add_task">Tambah Task</button>
+          <!-- Budget Controls -->
+          <div class="expense-summary-bar">
+            <div class="budget-input-wrap">
+              <label for="monthlyBudget" data-i18n="lbl_budget">Target Budget:</label>
+              <input type="number" id="monthlyBudget" placeholder="1500000" min="0" step="50000" />
+            </div>
+            <span id="budgetRemainingText" class="budget-rem"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="budgetProgressBar" style="width: 0%;"></div>
+          </div>
+
+          <!-- Donut Chart + Legend -->
+          <div class="expense-chart-box" id="expenseChartBox">
+            <div class="donut-ring" id="expenseDonut">
+              <div class="donut-hole">
+                <span data-i18n="chart_center">Kategori</span>
+              </div>
+            </div>
+            <ul class="chart-legend" id="expenseChartLegend"></ul>
+          </div>
+
+          <!-- Add Expense Directly from Monthly View -->
+          <form id="expenseForm" class="inline-form form-expense">
+            <input type="text" id="expenseTitle" data-i18n-placeholder="ph_expense_title" placeholder="Buat apa? (misal: Makan siang, Transport)" required />
+            <input type="number" id="expenseAmount" data-i18n-placeholder="ph_expense_amt" placeholder="Nominal (Rp)" min="1" step="100" required />
+            <input type="date" id="expenseDate" required />
+            <select id="expenseCategory"></select>
+            <button type="submit" class="btn-pill btn-pink" data-i18n="btn_record">Catat</button>
           </form>
+
+          <!-- Category Filter -->
+          <div class="cat-filter-row mb-16" id="expenseCategoryFilter"></div>
+
+          <ul id="expenseList" class="item-list monthly-exp-list"></ul>
         </article>
-
-        <!-- 6 Category Cards Grid -->
-        <div class="tasks-grid" id="tasksGrid"></div>
-      </div>
-    </section>
-
-    <!-- Lifestyle & Self-Care Band: Workout, Cleaning Room, Skincare -->
-    <section class="cream-band pt-0" id="lifestyle">
-      <div class="container">
-        <div class="section-header-green">
-          <div>
-            <h2>Self-Care &amp; Routine</h2>
-            <p class="section-sub" data-i18n="sec_selfcare_sub">Rawat badan, kamar tetap rapi, dan kulit tetap glowing.</p>
-          </div>
-          <span class="handwritten-green">organic routine ✿</span>
-        </div>
-
-        <div class="grid-3-col">
-          <!-- Workout -->
-          <article class="paper-card card-tint-green">
-            <div class="card-head">
-              <div>
-                <span class="badge badge-green">Move</span>
-                <h3>Workout</h3>
-              </div>
-              <span class="count-pill" id="workoutCount">0/0</span>
-            </div>
-            <form id="workoutForm" class="inline-form form-compact">
-              <input type="text" id="workoutTitle" data-i18n-placeholder="ph_workout" placeholder="Pilates 20m, Jalan 5k..." required />
-              <button type="submit" class="btn-pill btn-green">+</button>
-            </form>
-            <ul id="workoutList" class="item-list"></ul>
-          </article>
-
-          <!-- Cleaning Room -->
-          <article class="paper-card card-tint-pink">
-            <div class="card-head">
-              <div>
-                <span class="badge badge-pink">Space</span>
-                <h3>Cleaning Room</h3>
-              </div>
-              <span class="count-pill" id="cleaningCount">0/0</span>
-            </div>
-            <form id="cleaningForm" class="inline-form form-compact">
-              <input type="text" id="cleaningTitle" data-i18n-placeholder="ph_cleaning" placeholder="Ganti sprei, rapihin meja..." required />
-              <button type="submit" class="btn-pill btn-pink">+</button>
-            </form>
-            <ul id="cleaningList" class="item-list"></ul>
-          </article>
-
-          <!-- Skincare -->
-          <article class="paper-card card-tint-cream">
-            <div class="card-head">
-              <div>
-                <span class="badge badge-green">Glow</span>
-                <h3>Skincare</h3>
-              </div>
-              <div class="skincare-tabs">
-                <button class="chip active" data-routine="AM">AM</button>
-                <button class="chip" data-routine="PM">PM</button>
-              </div>
-            </div>
-            <form id="skincareForm" class="inline-form form-compact">
-              <input type="text" id="skincareTitle" data-i18n-placeholder="ph_skincare" placeholder="Step / produk skincare..." required />
-              <button type="submit" class="btn-pill btn-green">+</button>
-            </form>
-            <ul id="skincareList" class="item-list"></ul>
-          </article>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
-  </div>
 
   <footer class="footer">
-    <p><span data-i18n="footer_saved">Data tersimpan otomatis di browser kamu (LocalStorage)</span> · <button id="resetDemoBtn" class="link-btn" data-i18n="btn_reset">Reset ke Template Awal</button></p>
+    <p>
+      <span data-i18n="footer_saved">Data tersimpan privat &amp; otomatis di browser kamu (LocalStorage).</span>
+      <span id="footerSep" class="hidden"> · </span>
+      <button type="button" id="resetMonthBtn" class="link-btn hidden" data-i18n="btn_reset">Reset Bulan Ini</button>
+    </p>
   </footer>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
